@@ -26,9 +26,6 @@
     "url": "https://github.com/AppoloDev/vanilla-icon-picker/issues"
   },
   "devDependencies": {
-    "@babel/core": "^8.1.9",
-    "@babel/preset-env": "^8.1.5",
-    "babel-loader": "^10.1.1",
     "css-loader": "^7.1.5",
     "mini-css-extract-plugin": "^2.10.2",
     "sass": "^2.2.0",
@@ -37,7 +34,6 @@
     "webpack": "^5.114.1",
     "webpack-cli": "^7.3.3",
     "webpack-dev-server": "^6.4.1",
-    "webpack-fix-style-only-entries": "^0.6.1",
     "webpack-remove-empty-scripts": "^1.1.1"
   },
   "dependencies": {}

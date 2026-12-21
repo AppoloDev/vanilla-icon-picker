@@ -46,7 +46,7 @@ export default class IconPicker {
             this._renderdIcons();
             this._createModal();
         } else {
-            this._catchError('iconSourceMissing');
+            throw new Error('No icon source was found.');
         }
     }
 
@@ -80,15 +80,8 @@ export default class IconPicker {
                     iconsElements = document.querySelectorAll('.icon-element');
                 }
 
-                iconsElements.forEach((iconElement) => {
-                    iconElement.hidden = true;
-
-                    iconsResult.forEach((result) => {
-                        if (iconElement.classList.contains(result.value)) {
-                            iconElement.hidden = false;
-                        }
-                    });
-                });
+                const hits = new Set(iconsResult.map(r => r.value));
+                iconsElements.forEach(el => el.hidden = !hits.has(el.title));
 
                 const emptyElement = root.content.querySelector('.is-empty');
 
@@ -158,7 +151,7 @@ export default class IconPicker {
      * @returns {boolean}
      */
     iconsLoaded(){
-        return !this.loadingState;
+        return !this.iconsLoading;
     }
 
     /**
@@ -222,7 +215,6 @@ export default class IconPicker {
         const {root, options} = this;
         let previousSelectedIcon = null;
         let currentlySelectElement = null;
-        let categories = null;
         this.availableIcons = [];
 
         root.content.innerHTML = `<div class="is-loading">${options.i18n['text:loading']}</div>`;
@@ -238,19 +230,9 @@ export default class IconPicker {
                 iconTarget.className = `icon-element ${key}`;
                 iconTarget.dataset.value = library.prefix + key;
 
-                if (library.categories && Object.entries(library.categories).length > 0) {
-                    categories = [];
-
-                    for (const [categoryKey] of Object.entries(library.categories)) {
-                        if (library.categories[categoryKey].includes(key)) {
-                            if (categories.length > 0) {
-                                categories.push(categoryKey.toLowerCase())
-                            } else {
-                                categories = [categoryKey.toLowerCase()]
-                            }
-                        }
-                    }
-                }
+                const categories = library.categories && Object.keys(library.categories)
+                    .filter(c => library.categories[c].includes(key))
+                    .map(c => c.toLowerCase());
 
                 if (library.chars) {
                     iconTarget.dataset.unicode = _.getKeyByValue(library.chars, key);
@@ -294,7 +276,7 @@ export default class IconPicker {
                         }
 
                         if (library.chars) {
-                            this.emitValues.unicode = iconElement.dataset.unicode
+                            this.emitValues.unicode = iconTarget.dataset.unicode
                         }
 
                         this._emit('select', this.emitValues);
@@ -315,9 +297,8 @@ export default class IconPicker {
 
         if (options.defaultValue || this.element.value) {
             // Check if icon name ou icon value is set
-            let defaultValueElement = document.querySelector(`[data-value="${options.defaultValue ? options.defaultValue : this.element.value}"]`) ?
-                document.querySelector(`[data-value="${options.defaultValue ? options.defaultValue : this.element.value}"]`) :
-                document.querySelector(`.${options.defaultValue ? options.defaultValue : this.element.value}`);
+            const value = options.defaultValue || this.element.value;
+            let defaultValueElement = document.querySelector(`[data-value="${value}"]`) ?? document.querySelector(`.${value}`);
 
             let iconValue = defaultValueElement?.dataset.value ?? '';
             defaultValueElement?.classList.add('is-selected');
@@ -346,15 +327,9 @@ export default class IconPicker {
      */
     async _getIcons() {
         const {options} = this
-        const iconsURL = [];
+        const sourceInformation = resolveCollection(options.iconSource);
 
-        let sourceInformation = resolveCollection(options.iconSource);
-
-        for (const source of Object.values(sourceInformation)) {
-            iconsURL.push(source.url)
-        }
-
-        return await Promise.all(iconsURL.map((iconURL) => fetch(iconURL).then((response) => response.json())))
+        return Promise.all(Object.values(sourceInformation).map((source) => fetch(source.url).then((response) => response.json())))
             .then((iconLibrary) => {
                 iconLibrary.forEach((library) => {
                     if (sourceInformation.hasOwnProperty(library.prefix)) {
@@ -364,18 +339,6 @@ export default class IconPicker {
 
                 return iconLibrary;
             });
-    }
-
-    /**
-     *
-     * @param {string} exception
-     * @private
-     */
-    _catchError(exception) {
-        switch (exception) {
-            case 'iconSourceMissing':
-                throw Error('No icon source was found.');
-        }
     }
 
     /**

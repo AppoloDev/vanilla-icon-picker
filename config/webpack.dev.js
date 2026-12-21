@@ -1,6 +1,4 @@
 const MiniCssExtractPlugin = require('mini-css-extract-plugin');
-const {version} = require('../package.json');
-const webpack = require('webpack');
 const path = require("path");
 
 module.exports = {
@@ -33,10 +31,6 @@ module.exports = {
     module: {
         rules: [
             {
-                test: /\.js$/,
-                use: 'babel-loader'
-            },
-            {
                 test: /\.scss$/,
                 use: [
                     MiniCssExtractPlugin.loader,
@@ -50,9 +44,6 @@ module.exports = {
     plugins: [
         new MiniCssExtractPlugin({
             filename: '[name].css'
-        }),
-        new webpack.DefinePlugin({
-            VERSION: JSON.stringify(version)
         })
     ]
 };

@@ -57,15 +57,7 @@ export function resolveElement(val) {
  * @return {Node}       The template HTML
  */
 export function stringToHTML(str) {
-    if (window.DOMParser) {
-        const parser = new DOMParser();
-        const doc = parser.parseFromString(str, 'text/html');
-        return doc.body.firstElementChild;
-    }
-
-    const dom = document.createElement('div');
-    dom.innerHTML = str;
-    return dom.firstElementChild;
+    return new DOMParser().parseFromString(str, 'text/html').body.firstElementChild;
 }
 
 /**
@@ -107,16 +99,12 @@ export function mergeDeep(target, source) {
  * @param delay
  * @returns {(function(): void)|*}
  */
-export function debounce(callback, delay){
-    var timer;
-    return function(){
-        var args = arguments;
-        var context = this;
+export function debounce(callback, delay) {
+    let timer;
+    return (...args) => {
         clearTimeout(timer);
-        timer = setTimeout(function(){
-            callback.apply(context, args);
-        }, delay)
-    }
+        timer = setTimeout(() => callback(...args), delay);
+    };
 }
 
 /**

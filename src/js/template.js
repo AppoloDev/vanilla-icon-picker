@@ -53,7 +53,7 @@ function getHTMLElements(str) {
             const childInteractionKey = removeAttribute(child, 'data-interaction');
 
             if (childInteractionKey) {
-                childInteractionKey && (base[childInteractionKey] = child);
+                base[childInteractionKey] = child;
             }
 
             resolve(child, base);
