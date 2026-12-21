@@ -6,11 +6,19 @@ const webpack = util.promisify(require('webpack'));
 const path = require("path");
 const TerserPlugin = require("terser-webpack-plugin");
 
+const build = async (config) => {
+    const stats = await webpack(config);
+    if (stats.hasErrors()) {
+        console.error(stats.toString('errors-only'));
+        process.exit(1);
+    }
+};
+
 (async () => {
     const banner = new webpack.BannerPlugin(`Icon Picker ${version} MIT | https://github.com/AppoloDev/icon-picker`);
 
     // CSS
-    await webpack({
+    await build({
         entry: {
             'default': path.resolve('./src/scss/themes/icon-picker.default.scss'),
             'bootstrap-5': path.resolve('./src/scss/themes/icon-picker.bootstrap-5.scss')
@@ -47,7 +55,7 @@ const TerserPlugin = require("terser-webpack-plugin");
     })
 
     // JS
-    await webpack({
+    await build({
         mode: 'production',
 
         entry: {
