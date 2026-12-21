@@ -39,7 +39,11 @@ const TerserPlugin = require("terser-webpack-plugin");
             new MiniCssExtractPlugin({
                 filename: '[name].min.css'
             })
-        ]
+        ],
+
+        optimization: {
+            minimizeOptions: {css: {extractComments: false}}
+        }
     })
 
     // JS
