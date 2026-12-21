@@ -20,7 +20,7 @@
   "homepage": "https://github.com/AppoloDev/vanilla-icon-picker#readme",
   "repository": {
     "type": "git",
-    "url": "https://github.com/AppoloDev/vanilla-icon-picker.git"
+    "url": "git+https://github.com/AppoloDev/vanilla-icon-picker.git"
   },
   "bugs": {
     "url": "https://github.com/AppoloDev/vanilla-icon-picker/issues"
