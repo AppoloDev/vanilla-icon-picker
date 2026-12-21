@@ -1,4 +1,6 @@
-@import '../config/variables';
+@use 'sass:meta';
+@forward '../config/variables';
+@use '../config/variables' as *;
 
 $search-background-color: #F6F9F;
 
@@ -55,4 +57,4 @@ $search-border-color-focus: #086acc;
     }
 }
 
-@import '../base';
+@include meta.load-css('../base');
